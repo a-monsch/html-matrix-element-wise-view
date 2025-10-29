@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Heatmap</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app-container">
+        <div class="controls">
+            <label for="heatmap-select">Select Heatmap:</label>
+            <select id="heatmap-select"></select>
+        </div>
+
+        <div id="main-content">
+            <div id="heatmap-container">
+                <img id="heatmap" src="" alt="Heatmap is loading...">
+                <div id="grid-container"></div>
+            </div>
+        </div>
+
+        <!-- This section is hidden by default and only used for grid setup -->
+        <div id="setup-controls" style="display: none;">
+            <h3>Grid Setup Controls</h3>
+            <div class="input-grid">
+                <label for="startX">Start X:</label><input type="number" id="startX">
+                <label for="startY">Start Y:</label><input type="number" id="startY">
+                <label for="width">Width:</label><input type="number" id="width">
+                <label for="height">Height:</label><input type="number" id="height">
+            </div>
+            <button id="update-preview-btn">Update Preview</button>
+            <hr>
+            <p>1. After adjusting, click "Update Preview".<br>2. When finished, click "Copy to Clipboard".<br>3. Paste the result into <strong>plot_mapping.json</strong>.</p>
+            <button id="copy-config-btn">Copy to Clipboard</button>
+            <span id="copy-feedback"></span>
+        </div>
+    </div>
+
+    <div id="subwindow"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

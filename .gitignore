@@ -1,0 +1,7 @@
+postfit/*
+prefit/*
+heatmaps/*
+gof/*
+gof_KS/*
+gof_AD/*
+*.json
