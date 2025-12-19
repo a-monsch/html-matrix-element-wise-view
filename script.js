@@ -82,37 +82,44 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- LAYOUT AND GRID RENDERING ---
     function updateLayout() {
         if (!heatmap.naturalWidth) return;
-        const availableWidth = mainContent.clientWidth;
-        const availableHeight = mainContent.clientHeight;
-        const imageWidth = heatmap.naturalWidth;
-        const imageHeight = heatmap.naturalHeight;
-        const scaleX = availableWidth / imageWidth;
-        const scaleY = availableHeight / imageHeight;
-        currentScale = Math.min(scaleX, scaleY, 1);
-        const scaledWidth = imageWidth * currentScale;
-        const scaledHeight = imageHeight * currentScale;
+        const containerWidth = mainContent.clientWidth;
+        const containerHeight = mainContent.clientHeight;
+        const subwindowReservedSpace = 440; 
+        const maxHeatmapWidth = containerWidth - subwindowReservedSpace;
+        const scaleByHeight = containerHeight / heatmap.naturalHeight;
+        const scaleByWidth = maxHeatmapWidth / heatmap.naturalWidth;
+        currentScale = Math.min(scaleByHeight, scaleByWidth, 1);
+        currentScale = Math.max(0.1, currentScale); // Safety floor
+        const scaledWidth = heatmap.naturalWidth * currentScale;
+        const scaledHeight = heatmap.naturalHeight * currentScale;
         heatmap.style.width = `${scaledWidth}px`;
         heatmap.style.height = `${scaledHeight}px`;
         heatmapContainer.style.width = `${scaledWidth}px`;
         heatmapContainer.style.height = `${scaledHeight}px`;
+        
         createGrid();
     }
 
     function createGrid() {
         gridContainer.innerHTML = '';
         if (!currentGridConfig || !currentGridConfig.width) return;
+        
         const gridX = currentGridConfig.startX * currentScale;
         const gridY = currentGridConfig.startY * currentScale;
         const gridWidth = currentGridConfig.width * currentScale;
         const gridHeight = currentGridConfig.height * currentScale;
+        
         gridContainer.style.left = `${gridX}px`;
         gridContainer.style.top = `${gridY}px`;
         gridContainer.style.width = `${gridWidth}px`;
         gridContainer.style.height = `${gridHeight}px`;
+        
         const { rows, cols } = currentGridConfig;
         if (!rows || !cols) return;
+        
         const cellWidth = gridWidth / cols;
         const cellHeight = gridHeight / rows;
+        
         for (let row = 0; row < rows; row++) {
             for (let col = 0; col < cols; col++) {
                 const cell = document.createElement('div');
@@ -121,16 +128,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 cell.style.top = `${row * cellHeight}px`;
                 cell.style.width = `${cellWidth}px`;
                 cell.style.height = `${cellHeight}px`;
+                
                 cell.dataset.varY = plotMapping.variables[row];
                 cell.dataset.varX = plotMapping.variables[col];
+                
+                // --- MODIFICATION START ---
+                // Upper Triangle condition: row index is less than column index
+                const isUpperTriangle = row < col;
+
                 if (!isSetupMode) {
-                    cell.addEventListener('mouseenter', handleMouseEnter);
-                    cell.addEventListener('mouseleave', handleMouseLeave);
-                    cell.addEventListener('click', handleClick);
+                    // Only add interactions if it is NOT the upper triangle
+                    if (!isUpperTriangle) {
+                        cell.addEventListener('mouseenter', handleMouseEnter);
+                        cell.addEventListener('mouseleave', handleMouseLeave);
+                        cell.addEventListener('click', handleClick);
+                    } else {
+                        // Optional: Ensure the cursor doesn't change and clicks pass through
+                        cell.style.pointerEvents = 'none';
+                        cell.style.cursor = 'default';
+                    }
                 }
+                // --- MODIFICATION END ---
+                
                 gridContainer.appendChild(cell);
             }
         }
+        
+        // Setup mode lines are drawn independently, so this remains visually correct for alignment
         if (isSetupMode) {
             drawSetupGridLines(gridWidth, gridHeight, rows, cols);
         }
